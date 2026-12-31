@@ -10,6 +10,11 @@ Jeu de combat de robots au tour par tour : campagne, combats locaux et multijoue
 - **iPhone, sans installation :** ouvrir le jeu en ligne dans Safari, toucher Partager, puis « Sur l'écran d'accueil ».
 - **iPhone, l'app :** `telechargement/RobGames-iPhone-non-signe.ipa` doit être signé avec un compte Apple avant de s'installer. Voir `mobile/LISEZMOI.md`.
 
+### Si Windows affiche un avertissement
+Le jeu n'est pas signé, donc Windows peut afficher « Windows a protégé votre ordinateur » au premier lancement.
+- **Pour l'éviter :** avant d'extraire le zip, clic droit dessus, « Propriétés », cocher « Débloquer », puis « OK ».
+- **S'il s'affiche quand même :** cliquer sur « Informations complémentaires », puis « Exécuter quand même ».
+
 ## Contenu
 - `RobGames.html` : le jeu complet en un seul fichier
 - `site/` : la version à mettre en ligne, installable sur téléphone

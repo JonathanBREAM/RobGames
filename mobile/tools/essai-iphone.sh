@@ -10,7 +10,9 @@ echo "simulateur $ID"
 max 60 xcrun simctl boot "$ID"
 max 300 xcrun simctl bootstatus "$ID" || { ps aux -m | head -15; exit 1; }
 max 120 xcrun simctl install "$ID" "$1" || exit 1
-max 90 xcrun simctl launch "$ID" com.robgames.mobile || exit 1
-for n in 1 2; do sleep 25; max 60 xcrun simctl io "$ID" screenshot essai/$n-accueil.png; done
+sleep 60 # le simulateur est très lent juste après son démarrage
+max 240 xcrun simctl launch "$ID" com.robgames.mobile || max 120 xcrun simctl launch "$ID" com.robgames.mobile
+for n in 1 2 3; do sleep 30; max 60 xcrun simctl io "$ID" screenshot essai/$n-accueil.png; done
 xcrun simctl spawn "$ID" launchctl list | grep com.robgames.mobile; R=$?
+max 60 xcrun simctl spawn "$ID" log show --last 6m --style compact --predicate 'process == "App"' | grep -iE "error|fault|capacitor|crash" | tail -60
 max 60 xcrun simctl shutdown "$ID"; exit $R

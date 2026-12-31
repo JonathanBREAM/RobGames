@@ -9,6 +9,7 @@ permissions:
 jobs:
   android:
     runs-on: ubuntu-latest
+    if: ${{ !contains(github.event.head_commit.message, '[iphone]') }}
     timeout-minutes: 45
     defaults: { run: { working-directory: mobile } }
     steps:
@@ -33,6 +34,7 @@ jobs:
         with: { name: essai-android, path: mobile/essai/ }
   iphone:
     runs-on: xcode-27
+    if: ${{ !contains(github.event.head_commit.message, '[android]') }}
     timeout-minutes: 45
     defaults: { run: { working-directory: mobile } }
     steps:
@@ -49,16 +51,26 @@ jobs:
           zip -qry RobGames-iPhone-non-signe.ipa Payload
       - uses: actions/upload-artifact@v7
         with: { name: iphone, path: mobile/RobGames-iPhone-non-signe.ipa, if-no-files-found: error }
+  essai-iphone:
+    runs-on: xcode-27
+    if: ${{ !contains(github.event.head_commit.message, '[android]') }}
+    timeout-minutes: 25
+    defaults: { run: { working-directory: mobile } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npm ci
+      - run: npm run sync
       - name: Essayer dans un iPhone virtuel
-        timeout-minutes: 20
-        run: mkdir -p essai && bash tools/essai-iphone.sh > essai/sortie.txt 2>&1
+        run: mkdir -p essai && bash tools/essai-iphone.sh > essai/sortie.txt 2>&1 < /dev/null
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: essai-iphone, path: mobile/essai/ }
   ranger-android:
     # garde la dernière construction et ses captures dans la branche construit-android
     needs: android
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.android.result != 'skipped' }}
     runs-on: ubuntu-latest
     permissions: { contents: write }
     steps:
@@ -73,15 +85,30 @@ jobs:
   ranger-iphone:
     # garde la dernière construction et ses captures dans la branche construit-iphone
     needs: iphone
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.iphone.result != 'skipped' }}
     runs-on: ubuntu-latest
     permissions: { contents: write }
     steps:
       - uses: actions/download-artifact@v8
-        with: { pattern: "*iphone", path: sortie }
+        with: { pattern: "iphone", path: sortie }
       - env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           cd sortie && echo "$GITHUB_SHA" > commit.txt
           git init -q -b construit-iphone && git add -A
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Construction de $GITHUB_SHA"
           git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" construit-iphone
+  ranger-essai-iphone:
+    # garde la dernière construction et ses captures dans la branche essai-iphone
+    needs: essai-iphone
+    if: ${{ always() && needs.essai-iphone.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { pattern: "essai-iphone", path: sortie }
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cd sortie && echo "$GITHUB_SHA" > commit.txt
+          git init -q -b essai-iphone && git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Construction de $GITHUB_SHA"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" essai-iphone

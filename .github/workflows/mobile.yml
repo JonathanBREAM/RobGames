@@ -51,19 +51,23 @@ jobs:
           zip -qry RobGames-iPhone-non-signe.ipa Payload
       - uses: actions/upload-artifact@v7
         with: { name: iphone, path: mobile/RobGames-iPhone-non-signe.ipa, if-no-files-found: error }
+      - name: Construire pour l'iPhone virtuel
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO ARCHS=arm64 -quiet build
+          tar czf simulateur.tgz -C build/Build/Products/Release-iphonesimulator App.app
+      - uses: actions/upload-artifact@v7
+        with: { name: simulateur, path: mobile/simulateur.tgz }
   essai-iphone:
-    runs-on: xcode-27
-    if: ${{ !contains(github.event.head_commit.message, '[android]') }}
-    timeout-minutes: 25
+    # le simulateur se bloque sur l'image xcode-27 : l'essai se fait sur macOS 26
+    needs: iphone
+    runs-on: macos-26
+    timeout-minutes: 20
     defaults: { run: { working-directory: mobile } }
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with: { node-version: 24 }
-      - run: npm ci
-      - run: npm run sync
-      - name: Essayer dans un iPhone virtuel
-        run: mkdir -p essai && bash tools/essai-iphone.sh > essai/sortie.txt 2>&1 < /dev/null
+      - uses: actions/download-artifact@v8
+        with: { name: simulateur, path: mobile }
+      - run: tar xzf simulateur.tgz && mkdir -p essai && bash tools/essai-iphone.sh App.app > essai/sortie.txt 2>&1 < /dev/null
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: essai-iphone, path: mobile/essai/ }

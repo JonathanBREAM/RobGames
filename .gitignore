@@ -1,0 +1,7 @@
+node_modules/
+pc/RobGames-site.zip
+pc/build/
+pc/dist/
+pc/src/app/
+pc/leger/app/
+*.syso

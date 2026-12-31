@@ -1,0 +1,30 @@
+{
+  "name": "robgames",
+  "productName": "RobGames",
+  "version": "1.0.5",
+  "description": "Rob'Games : combats de robots au tour par tour",
+  "author": "Rob'Games",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "jeu": "node tools/construire.js",
+    "start": "npm run jeu && electron .",
+    "windows": "npm run jeu && node -r ./tools/sans-wine.js node_modules/electron-builder/cli.js --win --x64 --publish never"
+  },
+  "devDependencies": {
+    "@fontsource/bricolage-grotesque": "6.0.3",
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.robgames.pc",
+    "publish": null,
+    "compression": "normal",
+    "productName": "RobGames",
+    "files": ["src/**/*", "package.json"],
+    "directories": {"output": "dist", "buildResources": "build"},
+    "electronLanguages": ["fr", "en-US"],
+    "win": {"icon": "build/icon.png", "target": ["nsis", "zip"], "artifactName": "RobGames-sans-installation.${ext}"},
+    "nsis": {"oneClick": true, "perMachine": false, "shortcutName": "RobGames", "artifactName": "RobGames-Installation.${ext}", "createDesktopShortcut": "always", "differentialPackage": false}
+  }
+}

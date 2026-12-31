@@ -3,7 +3,8 @@
 Jeu de combat de robots au tour par tour : campagne, combats locaux et multijoueur à 2 ou 4.
 
 ## Jouer
-- **Navigateur :** télécharger `RobGames.html` et l'ouvrir.
+- **En ligne :** https://jonathanbream.github.io/RobGames/
+- **Hors ligne :** télécharger `RobGames.html` et l'ouvrir dans un navigateur.
 - **Windows 10 et 11 :** télécharger `telechargement/RobGames-leger.zip`, l'extraire, puis lancer `RobGames.exe`.
 
 ## Contenu
@@ -23,3 +24,10 @@ npm run windows
 ```
 
 Les fichiers sortent dans `pc/dist/`. Le détail est dans `pc/LISEZMOI.md`.
+
+## Mettre à jour le jeu en ligne
+La branche `gh-pages` contient ce que GitHub Pages affiche. Après un changement dans `site/` :
+
+```
+git subtree push --prefix site origin gh-pages
+```

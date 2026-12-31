@@ -1,0 +1,31 @@
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       Auto-selecting single ABI x86_64
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+Serving...
+All files should be loaded. Notifying the device.
+Performing Incremental Install
+Success
+Install command complete in 5893 ms
+Starting: Intent { cmp=com.robgames.mobile/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.robgames.mobile/.MainActivity
+TotalTime: 4978
+WaitTime: 5150
+Complete
+touché : Got it
+touché : Combat local
+touché : Duel
+touché : Combattre
+touché : Menu principal
+touché : Multijoueur
+touché : Partie rapide
+      topResumedActivity=ActivityRecord{201433744 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t6}
+Starting: Intent { cmp=com.robgames.mobile/.MainActivity }
+Warning: Activity not started, its current task has been brought to the front
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.robgames.mobile/.MainActivity
+WaitTime: 608
+Complete
+2315

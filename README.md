@@ -6,11 +6,15 @@ Jeu de combat de robots au tour par tour : campagne, combats locaux et multijoue
 - **En ligne :** https://jonathanbream.github.io/RobGames/
 - **Hors ligne :** télécharger `RobGames.html` et l'ouvrir dans un navigateur.
 - **Windows 10 et 11 :** télécharger `telechargement/RobGames-leger.zip`, l'extraire, puis lancer `RobGames.exe`.
+- **Android 8 ou plus :** ouvrir [RobGames.apk](https://github.com/JonathanBREAM/RobGames/raw/main/telechargement/RobGames.apk) sur le téléphone, puis accepter l'installation.
+- **iPhone, sans installation :** ouvrir le jeu en ligne dans Safari, toucher Partager, puis « Sur l'écran d'accueil ».
+- **iPhone, l'app :** `telechargement/RobGames-iPhone-non-signe.ipa` doit être signé avec un compte Apple avant de s'installer. Voir `mobile/LISEZMOI.md`.
 
 ## Contenu
 - `RobGames.html` : le jeu complet en un seul fichier
 - `site/` : la version à mettre en ligne, installable sur téléphone
 - `pc/` : le code de la version Windows
+- `mobile/` : le code des apps Android et iPhone
 - `decors/` et `maquettes/` : les images de travail
 
 ## Refaire la version Windows

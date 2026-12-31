@@ -30,7 +30,7 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-          bash tools/essai-android.sh android/app/build/outputs/apk/release/app-release-unsigned.apk
+          mkdir -p essai && set -o pipefail && bash tools/essai-android.sh android/app/build/outputs/apk/release/app-release-unsigned.apk 2>&1 | tee essai/sortie.txt
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: essai-android, path: mobile/essai/ }
@@ -53,7 +53,37 @@ jobs:
       - uses: actions/upload-artifact@v7
         with: { name: iphone, path: mobile/RobGames-iPhone-non-signe.ipa, if-no-files-found: error }
       - name: Essayer dans un iPhone virtuel
-        run: bash tools/essai-iphone.sh
+        run: mkdir -p essai && set -o pipefail && bash tools/essai-iphone.sh 2>&1 | tee essai/sortie.txt
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: essai-iphone, path: mobile/essai/ }
+  ranger-android:
+    # garde la dernière construction et ses captures dans la branche construit-android
+    needs: android
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { pattern: "*android", path: sortie }
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cd sortie && echo "$GITHUB_SHA" > commit.txt
+          git init -q -b construit-android && git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Construction de $GITHUB_SHA"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" construit-android
+  ranger-iphone:
+    # garde la dernière construction et ses captures dans la branche construit-iphone
+    needs: iphone
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { pattern: "*iphone", path: sortie }
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cd sortie && echo "$GITHUB_SHA" > commit.txt
+          git init -q -b construit-iphone && git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Construction de $GITHUB_SHA"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" construit-iphone

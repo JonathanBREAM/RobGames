@@ -3,12 +3,13 @@
 set -e; cd "$(dirname "$0")/.."; mkdir -p essai
 S=${ANDROID_HOME:?}; T=$(ls -d $S/build-tools/* | sort -V | tail -1); API=36; IMG="system-images;android-$API;google_apis;x86_64"
 SDK=$S/cmdline-tools/latest/bin
-(yes || true) | $SDK/sdkmanager --licenses >/dev/null
+export ANDROID_AVD_HOME=${RUNNER_TEMP:-/tmp}/avd; mkdir -p "$ANDROID_AVD_HOME"
+yes 2>/dev/null | $SDK/sdkmanager --licenses >/dev/null
 $SDK/sdkmanager --install "$IMG" emulator platform-tools >/dev/null
 echo no | $SDK/avdmanager create avd -n essai -k "$IMG" -d pixel_7 --force
 $S/emulator/emulator -avd essai -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >essai/emulateur.txt 2>&1 &
 export PATH=$S/platform-tools:$PATH
-timeout 600 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
 # signature jetable, seulement pour l'essai
 rm -f /tmp/essai.jks; keytool -genkeypair -keystore /tmp/essai.jks -storepass essai123 -alias e -keyalg RSA -validity 9 -dname CN=essai 2>/dev/null
 $T/zipalign -f 4 "$1" /tmp/essai.apk; $T/apksigner sign --ks /tmp/essai.jks --ks-pass pass:essai123 /tmp/essai.apk

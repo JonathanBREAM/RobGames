@@ -1,0 +1,59 @@
+name: App mobile
+# Construit et essaie l'app Android et l'app iPhone. Les fichiers sortent dans « Artifacts ».
+on:
+  push:
+    paths: ["mobile/**", "site/**", ".github/workflows/mobile.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults: { run: { working-directory: mobile } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - run: npm run sync
+      - name: Construire l'APK, sans signature
+        run: cd android && ./gradlew --no-daemon assembleRelease
+      - uses: actions/upload-artifact@v7
+        with: { name: android, path: mobile/android/app/build/outputs/apk/release/*.apk, if-no-files-found: error }
+      - name: Essayer dans un téléphone Android virtuel
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          bash tools/essai-android.sh android/app/build/outputs/apk/release/app-release-unsigned.apk
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: essai-android, path: mobile/essai/ }
+  iphone:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    defaults: { run: { working-directory: mobile } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npm ci
+      - run: npm run sync
+      - name: Construire l'IPA, sans signature
+        run: |
+          xcodebuild -version
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet build
+          mkdir -p Payload && cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qry RobGames-iPhone-non-signe.ipa Payload
+      - uses: actions/upload-artifact@v7
+        with: { name: iphone, path: mobile/RobGames-iPhone-non-signe.ipa, if-no-files-found: error }
+      - name: Essayer dans un iPhone virtuel
+        run: bash tools/essai-iphone.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: essai-iphone, path: mobile/essai/ }

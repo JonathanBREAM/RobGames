@@ -1,0 +1,22 @@
+{
+  "name": "robgames-mobile",
+  "version": "1.0.0",
+  "description": "Rob'Games pour Android et iPhone",
+  "private": true,
+  "scripts": {
+    "jeu": "node tools/construire.js",
+    "sync": "npm run jeu && cap sync"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/clipboard": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/ios": "^9.2.1",
+    "@capacitor/share": "^9.0.3",
+    "@fontsource/bricolage-grotesque": "^6.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1"
+  }
+}

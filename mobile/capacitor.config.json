@@ -1,0 +1,11 @@
+{
+  "appId": "com.robgames.mobile",
+  "appName": "Rob'Games",
+  "webDir": "www",
+  "backgroundColor": "#0f1533",
+  "zoomEnabled": false,
+  "ios": { "contentInset": "never" },
+  "plugins": {
+    "SystemBars": { "hidden": true, "insetsHandling": "native", "initialViewportFitValueHint": "cover", "style": "DARK" }
+  }
+}

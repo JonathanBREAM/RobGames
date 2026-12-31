@@ -29,7 +29,8 @@ P
 ); [ -n "$XY" ] && { adb shell input tap $XY; echo "touché : $1"; return; }; sleep 2; done; echo "INTROUVABLE : $1"; cp /tmp/v.xml essai/ecran.xml; shot introuvable 0; exit 1; }
 trap 'adb logcat -d > essai/journal.txt; adb emu kill >/dev/null 2>&1 || true' EXIT
 adb logcat -c; adb shell am start -W -n $P/.MainActivity
-sleep 12; shot 1-accueil
+sleep 12; touche "Got it" # message d'Android au premier plein écran
+shot 1-accueil
 touche "Combat local"; shot 2-local
 adb shell input keyevent BACK; shot 3-retour-accueil
 touche "Multijoueur"; shot 4-multi 10

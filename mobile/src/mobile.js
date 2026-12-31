@@ -8,7 +8,9 @@
 
   /* l'app est déjà installée et en plein écran */
   const css=document.createElement("style");
-  css.textContent='#inst,[data-act="fs"]{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}';
+  css.textContent='#inst,[data-act="fs"]{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}'+
+    /* l'encoche est déjà comptée dans la marge de la page : sans ça, le bas du menu dépasse */
+    'main{min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important}';
   document.head.append(css);
 
   /* le lien d'invitation mène au site : l'adresse interne de l'app ne marche pas chez un ami */

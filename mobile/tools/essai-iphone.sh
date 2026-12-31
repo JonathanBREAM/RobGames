@@ -9,3 +9,4 @@ xcrun simctl install "$ID" build/Build/Products/Release-iphonesimulator/App.app
 xcrun simctl launch "$ID" com.robgames.mobile
 sleep 25; xcrun simctl io "$ID" screenshot essai/1-accueil.png
 xcrun simctl spawn "$ID" launchctl list | grep com.robgames.mobile
+xcrun simctl shutdown "$ID"

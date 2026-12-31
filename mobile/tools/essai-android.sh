@@ -31,12 +31,13 @@ trap 'adb logcat -d > essai/journal.txt; adb emu kill >/dev/null 2>&1 || true' E
 adb logcat -c; adb shell am start -W -n $P/.MainActivity
 sleep 12; touche "Got it" # message d'Android au premier plein écran
 shot 1-accueil
-touche "Combat local"; shot 2-local
-adb shell input keyevent BACK; shot 3-retour-accueil
-touche "Multijoueur"; shot 4-multi 10
-adb shell input keyevent BACK; sleep 2
-adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; shot 5-paysage 5
-adb shell settings put system user_rotation 0; sleep 3
+sleep 4; touche "Combat local"; touche "Duel"; touche "Combattre"; shot 2-combat 12
+adb shell input keyevent BACK; shot 3-pause 5
+touche "Menu principal"; sleep 4
+touche "Multijoueur"; touche "Partie rapide"; shot 4-multi 15
+adb shell input keyevent BACK; sleep 4; adb shell input keyevent BACK; sleep 4
+adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; shot 5-paysage 15
+adb shell settings put system user_rotation 0; sleep 6
 adb shell input keyevent BACK; sleep 2
 adb shell dumpsys activity activities | grep -m1 -i topResumed
 adb shell dumpsys activity activities | grep -m1 -i topResumed | grep -q $P && { echo "Retour depuis l'accueil : l'app devrait se réduire"; exit 1; }

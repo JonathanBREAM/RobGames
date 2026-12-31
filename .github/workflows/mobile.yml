@@ -51,7 +51,7 @@ jobs:
         with: { name: iphone, path: mobile/RobGames-iPhone-non-signe.ipa, if-no-files-found: error }
       - name: Essayer dans un iPhone virtuel
         timeout-minutes: 20
-        run: mkdir -p essai && set -o pipefail && bash tools/essai-iphone.sh 2>&1 | tee essai/sortie.txt
+        run: mkdir -p essai && bash tools/essai-iphone.sh > essai/sortie.txt 2>&1
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: essai-iphone, path: mobile/essai/ }
